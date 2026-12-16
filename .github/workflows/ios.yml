@@ -1,0 +1,125 @@
+name: iOS TestFlight
+
+# main'e her gönderimde iOS uygulamasını derler, imzalar ve TestFlight'a yükler.
+# Gerekli depo sırları (Settings → Secrets and variables → Actions):
+#   APPLE_TEAM_ID, ASC_ISSUER_ID, ASC_KEY_ID, ASC_KEY_P8 (App Store Connect API anahtarı, Admin)
+# Bir kerelik: App Store Connect'te com.hako54.pomodoro paket kimliğiyle uygulama kaydı (Apps → + → New App).
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'store/**'
+      - 'design/**'
+      - '**.md'
+  workflow_dispatch:
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    env:
+      BUNDLE_ID: com.hako54.pomodoro
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: API anahtarını yaz
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          if [ -z "$TEAM_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_KEY_P8" ]; then
+            echo "::error::APPLE_TEAM_ID, ASC_ISSUER_ID, ASC_KEY_ID ve ASC_KEY_P8 sırlarının hepsi gerekli (Settings → Secrets and variables → Actions)."; exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/keys"
+          # Yapıştırırken satır sonları kaybolmuş ya da başlık satırları eksik olabilir: anahtarı düzgün PEM biçimine getir
+          printf '%s' "$ASC_KEY_P8" | python3 -c '
+          import sys, re, textwrap
+          t = sys.stdin.read()
+          body = re.sub(r"-----(BEGIN|END) PRIVATE KEY-----", "", t)
+          body = re.sub(r"[^A-Za-z0-9+/=]", "", body)
+          print("-----BEGIN PRIVATE KEY-----"); print("\n".join(textwrap.wrap(body, 64))); print("-----END PRIVATE KEY-----")
+          ' > "$RUNNER_TEMP/keys/AuthKey.p8"
+          echo "KEY_PATH=$RUNNER_TEMP/keys/AuthKey.p8" >> "$GITHUB_ENV"
+
+      - name: App Store Connect kaydını denetle ve derleme numarasını seç
+        run: |
+          python3 -m pip install --quiet --break-system-packages 'pyjwt[crypto]' || python3 -m pip install --quiet 'pyjwt[crypto]'
+          python3 scripts/asc_app.py "$BUNDLE_ID" "Pomodoro"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: En yeni Xcode'u seç
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
+          echo "Seçilen: $X"; sudo xcode-select -s "$X"
+          xcodebuild -version
+
+      - name: iOS projesini üret
+        run: |
+          # TestFlight her yüklemede daha büyük bir derleme numarası ister
+          node -e 'const f="app.json",a=require("./"+f);a.expo.ios.buildNumber=process.env.BUILD_NUM;require("fs").writeFileSync(f,JSON.stringify(a,null,2))'
+          npx expo prebuild --platform ios
+          # Her çalıştırma yeni bir makine: Xcode önceki makinenin geliştirme sertifikasını aramasın
+          N="pomodoro-ci-$GITHUB_RUN_ID"
+          sudo scutil --set ComputerName "$N"; sudo scutil --set LocalHostName "$N"; sudo scutil --set HostName "$N"
+
+      - name: Arşivle (imzalama otomatik)
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -workspace ios/Pomodoro.xcworkspace -scheme Pomodoro -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|warning: .*(sign|provision)|\*\* ARCHIVE" || true
+          if [ ! -d "$RUNNER_TEMP/App.xcarchive" ]; then
+            tail -80 "$RUNNER_TEMP/archive.log"; exit 1
+          fi
+
+      - name: TestFlight'a yükle
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "Yüklendi: derleme $BUILD_NUM. App Store Connect'te işlenmesi 5-15 dakika sürer." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Günlükleri sakla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-logs
+          path: ${{ runner.temp }}/*.log
+          if-no-files-found: ignore
+
+      - name: Anahtarı sil
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"

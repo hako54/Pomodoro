@@ -18,6 +18,15 @@ npx expo start --go   # telefonda Expo Go ile QR kodu okutun
 ```
 Geliştirme sürümü (`development` profili) telefona kuruluysa `--go` olmadan `npx expo start` kullanın.
 
+## TestFlight (otomatik)
+`main`'e her gönderimde GitHub Actions uygulamayı bir Mac sunucusunda derler, imzalar ve TestFlight'a yükler (`.github/workflows/ios.yml`). Elle başlatmak için: GitHub → Actions → iOS TestFlight → Run workflow.
+
+Bir kerelik hazırlık:
+1. **Depo sırları** (GitHub → Settings → Secrets and variables → Actions): `APPLE_TEAM_ID`, `ASC_ISSUER_ID`, `ASC_KEY_ID`, `ASC_KEY_P8` (App Store Connect API anahtarı, Admin rolü; Gelir-gider deposundakilerle aynı değerler).
+2. **Uygulama kaydı:** App Store Connect → Apps → + → New App: iOS, Bundle ID `com.hako54.pomodoro`, SKU `com.hako54.pomodoro`, ad olarak `store/listing/tr.md` içindeki ad.
+
+Derleme numarası her seferinde TestFlight'taki en büyük numaradan büyük seçilir.
+
 ## Mağazalara yayınlama (EAS)
 Derleme ve gönderim Expo'nun bulut servisi EAS ile yapılır; Mac, Xcode veya Android Studio gerekmez. Ayarlar `eas.json` içindedir.
 
