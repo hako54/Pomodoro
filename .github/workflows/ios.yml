@@ -12,6 +12,11 @@ on:
       - 'design/**'
       - '**.md'
   workflow_dispatch:
+    inputs:
+      only_testflight:
+        description: 'Derlemeden yalnızca TestFlight test edicilerini ayarla'
+        type: boolean
+        default: false
 
 concurrency:
   group: ios-testflight
@@ -48,25 +53,30 @@ jobs:
           echo "KEY_PATH=$RUNNER_TEMP/keys/AuthKey.p8" >> "$GITHUB_ENV"
 
       - name: App Store Connect kaydını denetle ve derleme numarasını seç
+        if: ${{ !inputs.only_testflight }}
         run: |
           python3 -m pip install --quiet --break-system-packages 'pyjwt[crypto]' || python3 -m pip install --quiet 'pyjwt[crypto]'
           python3 scripts/asc_app.py "$BUNDLE_ID" "Pomodoro"
 
       - uses: actions/setup-node@v4
+        if: ${{ !inputs.only_testflight }}
         with:
           node-version: 22
           cache: npm
 
       - name: Bağımlılıkları kur
+        if: ${{ !inputs.only_testflight }}
         run: npm ci
 
       - name: En yeni Xcode'u seç
+        if: ${{ !inputs.only_testflight }}
         run: |
           X=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
           echo "Seçilen: $X"; sudo xcode-select -s "$X"
           xcodebuild -version
 
       - name: iOS projesini üret
+        if: ${{ !inputs.only_testflight }}
         run: |
           # TestFlight her yüklemede daha büyük bir derleme numarası ister
           node -e 'const f="app.json",a=require("./"+f);a.expo.ios.buildNumber=process.env.BUILD_NUM;require("fs").writeFileSync(f,JSON.stringify(a,null,2))'
@@ -76,6 +86,7 @@ jobs:
           sudo scutil --set ComputerName "$N"; sudo scutil --set LocalHostName "$N"; sudo scutil --set HostName "$N"
 
       - name: Arşivle (imzalama otomatik)
+        if: ${{ !inputs.only_testflight }}
         run: |
           set -o pipefail
           xcodebuild archive \
@@ -91,6 +102,7 @@ jobs:
           fi
 
       - name: TestFlight'a yükle
+        if: ${{ !inputs.only_testflight }}
         run: |
           cat > "$RUNNER_TEMP/export.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
@@ -111,6 +123,11 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
           echo "Yüklendi: derleme $BUILD_NUM. App Store Connect'te işlenmesi 5-15 dakika sürer." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: TestFlight test edicilerini ayarla
+        run: |
+          python3 -m pip install --quiet --break-system-packages 'pyjwt[crypto]' || python3 -m pip install --quiet 'pyjwt[crypto]'
+          python3 scripts/asc_testflight.py "$BUNDLE_ID"
 
       - name: Günlükleri sakla
         if: failure()

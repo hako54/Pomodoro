@@ -32,7 +32,7 @@ def token():
 TOKEN = token()
 
 
-def call(method, path, params=None, body=None, fatal=True):
+def call(method, path, params=None, body=None, fatal=True, quiet=False):
     url = API + path + ('?' + urllib.parse.urlencode(params) if params else '')
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method,
@@ -42,7 +42,8 @@ def call(method, path, params=None, body=None, fatal=True):
             raw = r.read()
             return json.loads(raw) if raw else {}
     except urllib.error.HTTPError as e:
-        msg = f'App Store Connect API {method} {path}: {e.code} {e.read().decode()[:500]}'
+        detail = '' if quiet else ' ' + e.read().decode()[:500]  # quiet: yanıt e-posta içerebilir
+        msg = f'App Store Connect API {method} {path}: {e.code}{detail}'
         if fatal:
             sys.exit('::error::' + msg)
         print('::warning::' + msg)
