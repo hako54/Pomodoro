@@ -25,7 +25,7 @@ concurrency:
 jobs:
   testflight:
     runs-on: macos-15-intel
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       BUNDLE_ID: com.hako54.pomodoro
       TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -53,10 +53,11 @@ jobs:
           echo "KEY_PATH=$RUNNER_TEMP/keys/AuthKey.p8" >> "$GITHUB_ENV"
 
       - name: App Store Connect kaydını denetle ve derleme numarasını seç
+        timeout-minutes: 10
         if: ${{ !inputs.only_testflight }}
         run: |
-          python3 -m pip install --quiet --break-system-packages 'pyjwt[crypto]' || python3 -m pip install --quiet 'pyjwt[crypto]'
-          python3 scripts/asc_app.py "$BUNDLE_ID" "Pomodoro"
+          python3 -m pip install --quiet --timeout 60 --break-system-packages 'pyjwt[crypto]' || python3 -m pip install --quiet --timeout 60 'pyjwt[crypto]'
+          python3 -u scripts/asc_app.py "$BUNDLE_ID" "Pomodoro"
 
       - uses: actions/setup-node@v4
         if: ${{ !inputs.only_testflight }}
@@ -125,9 +126,10 @@ jobs:
           echo "Yüklendi: derleme $BUILD_NUM. App Store Connect'te işlenmesi 5-15 dakika sürer." >> "$GITHUB_STEP_SUMMARY"
 
       - name: TestFlight test edicilerini ayarla
+        timeout-minutes: 40
         run: |
-          python3 -m pip install --quiet --break-system-packages 'pyjwt[crypto]' || python3 -m pip install --quiet 'pyjwt[crypto]'
-          python3 scripts/asc_testflight.py "$BUNDLE_ID"
+          python3 -m pip install --quiet --timeout 60 --break-system-packages 'pyjwt[crypto]' || python3 -m pip install --quiet --timeout 60 'pyjwt[crypto]'
+          python3 -u scripts/asc_testflight.py "$BUNDLE_ID"
 
       - name: Günlükleri sakla
         if: failure()

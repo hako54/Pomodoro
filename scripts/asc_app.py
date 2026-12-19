@@ -37,17 +37,33 @@ def call(method, path, params=None, body=None, fatal=True, quiet=False):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method,
                                  headers={'Authorization': 'Bearer ' + TOKEN, 'Content-Type': 'application/json'})
-    try:
-        with urllib.request.urlopen(req) as r:
-            raw = r.read()
-            return json.loads(raw) if raw else {}
-    except urllib.error.HTTPError as e:
-        detail = '' if quiet else ' ' + e.read().decode()[:500]  # quiet: yanıt e-posta içerebilir
-        msg = f'App Store Connect API {method} {path}: {e.code}{detail}'
-        if fatal:
-            sys.exit('::error::' + msg)
-        print('::warning::' + msg)
-        return None
+    for attempt in range(1, 4):
+        try:
+            # Zaman aşımı: Apple yanıt vermezse iş saatlerce asılı kalmasın
+            with urllib.request.urlopen(req, timeout=60) as r:
+                raw = r.read()
+                return json.loads(raw) if raw else {}
+        except urllib.error.HTTPError as e:
+            if e.code >= 500 and attempt < 3:
+                print(f'App Store Connect {e.code}, yeniden deneniyor ({attempt}/3)…', flush=True)
+                time.sleep(10 * attempt)
+                continue
+            detail = '' if quiet else ' ' + e.read().decode()[:500]  # quiet: yanıt e-posta içerebilir
+            msg = f'App Store Connect API {method} {path}: {e.code}{detail}'
+            if fatal:
+                sys.exit('::error::' + msg)
+            print('::warning::' + msg)
+            return None
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            if attempt < 3:
+                print(f'App Store Connect bağlantı hatası ({e}), yeniden deneniyor ({attempt}/3)…', flush=True)
+                time.sleep(10 * attempt)
+                continue
+            msg = f'App Store Connect API {method} {path}: bağlantı hatası: {e}'
+            if fatal:
+                sys.exit('::error::' + msg)
+            print('::warning::' + msg)
+            return None
 
 
 def main():
