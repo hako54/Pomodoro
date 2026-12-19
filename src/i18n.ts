@@ -31,6 +31,14 @@ const en = {
   monthlyGoal: 'Monthly goal',
   streak: 'Streak',
   dailyGoalDone: 'Daily goal reached! 🎉',
+  stats: 'Statistics',
+  last7Days: 'Last 7 days',
+  total: 'Total',
+  currentStreak: 'Current streak',
+  bestStreak: 'Best streak',
+  badges: 'Badges',
+  nDays: '{n} days',
+  newBadge: 'New badge: {n}-day streak! 🏅',
 };
 
 export type StringKey = keyof typeof en;
@@ -66,6 +74,14 @@ const tr: Strings = {
   monthlyGoal: 'Aylık hedef',
   streak: 'Seri',
   dailyGoalDone: 'Günlük hedef tamam! 🎉',
+  stats: 'İstatistikler',
+  last7Days: 'Son 7 gün',
+  total: 'Toplam',
+  currentStreak: 'Mevcut seri',
+  bestStreak: 'En uzun seri',
+  badges: 'Rozetler',
+  nDays: '{n} gün',
+  newBadge: 'Yeni rozet: {n} günlük seri! 🏅',
 };
 
 const zh: Strings = {
@@ -98,6 +114,14 @@ const zh: Strings = {
   monthlyGoal: '每月目标',
   streak: '连续',
   dailyGoalDone: '今日目标达成！🎉',
+  stats: '统计',
+  last7Days: '最近 7 天',
+  total: '总计',
+  currentStreak: '当前连续',
+  bestStreak: '最长连续',
+  badges: '徽章',
+  nDays: '{n} 天',
+  newBadge: '新徽章：连续 {n} 天！🏅',
 };
 
 const hi: Strings = {
@@ -130,6 +154,14 @@ const hi: Strings = {
   monthlyGoal: 'मासिक लक्ष्य',
   streak: 'लगातार',
   dailyGoalDone: 'आज का लक्ष्य पूरा! 🎉',
+  stats: 'आँकड़े',
+  last7Days: 'पिछले 7 दिन',
+  total: 'कुल',
+  currentStreak: 'मौजूदा सिलसिला',
+  bestStreak: 'सबसे लंबा सिलसिला',
+  badges: 'बैज',
+  nDays: '{n} दिन',
+  newBadge: 'नया बैज: {n} दिन का सिलसिला! 🏅',
 };
 
 const es: Strings = {
@@ -162,6 +194,14 @@ const es: Strings = {
   monthlyGoal: 'Meta mensual',
   streak: 'Racha',
   dailyGoalDone: '¡Meta diaria cumplida! 🎉',
+  stats: 'Estadísticas',
+  last7Days: 'Últimos 7 días',
+  total: 'Total',
+  currentStreak: 'Racha actual',
+  bestStreak: 'Mejor racha',
+  badges: 'Insignias',
+  nDays: '{n} días',
+  newBadge: '¡Nueva insignia: racha de {n} días! 🏅',
 };
 
 const fr: Strings = {
@@ -194,6 +234,14 @@ const fr: Strings = {
   monthlyGoal: 'Objectif mensuel',
   streak: 'Série',
   dailyGoalDone: 'Objectif du jour atteint ! 🎉',
+  stats: 'Statistiques',
+  last7Days: '7 derniers jours',
+  total: 'Total',
+  currentStreak: 'Série actuelle',
+  bestStreak: 'Meilleure série',
+  badges: 'Badges',
+  nDays: '{n} jours',
+  newBadge: 'Nouveau badge : série de {n} jours ! 🏅',
 };
 
 const ar: Strings = {
@@ -226,6 +274,14 @@ const ar: Strings = {
   monthlyGoal: 'الهدف الشهري',
   streak: 'سلسلة',
   dailyGoalDone: 'تم بلوغ الهدف اليومي! 🎉',
+  stats: 'الإحصاءات',
+  last7Days: 'آخر 7 أيام',
+  total: 'المجموع',
+  currentStreak: 'السلسلة الحالية',
+  bestStreak: 'أطول سلسلة',
+  badges: 'الشارات',
+  nDays: '{n} يوم',
+  newBadge: 'شارة جديدة: سلسلة {n} يوم! 🏅',
 };
 
 const bn: Strings = {
@@ -258,6 +314,14 @@ const bn: Strings = {
   monthlyGoal: 'মাসিক লক্ষ্য',
   streak: 'টানা',
   dailyGoalDone: 'আজকের লক্ষ্য পূরণ! 🎉',
+  stats: 'পরিসংখ্যান',
+  last7Days: 'গত ৭ দিন',
+  total: 'মোট',
+  currentStreak: 'বর্তমান টানা',
+  bestStreak: 'সবচেয়ে লম্বা টানা',
+  badges: 'ব্যাজ',
+  nDays: '{n} দিন',
+  newBadge: 'নতুন ব্যাজ: টানা {n} দিন! 🏅',
 };
 
 const pt: Strings = {
@@ -290,6 +354,14 @@ const pt: Strings = {
   monthlyGoal: 'Meta mensal',
   streak: 'Sequência',
   dailyGoalDone: 'Meta diária concluída! 🎉',
+  stats: 'Estatísticas',
+  last7Days: 'Últimos 7 dias',
+  total: 'Total',
+  currentStreak: 'Sequência atual',
+  bestStreak: 'Melhor sequência',
+  badges: 'Medalhas',
+  nDays: '{n} dias',
+  newBadge: 'Nova medalha: sequência de {n} dias! 🏅',
 };
 
 const ru: Strings = {
@@ -322,6 +394,14 @@ const ru: Strings = {
   monthlyGoal: 'Цель на месяц',
   streak: 'Серия',
   dailyGoalDone: 'Цель дня выполнена! 🎉',
+  stats: 'Статистика',
+  last7Days: 'Последние 7 дней',
+  total: 'Всего',
+  currentStreak: 'Текущая серия',
+  bestStreak: 'Лучшая серия',
+  badges: 'Значки',
+  nDays: '{n} дн.',
+  newBadge: 'Новый значок: серия {n} дн.! 🏅',
 };
 
 const ur: Strings = {
@@ -354,6 +434,14 @@ const ur: Strings = {
   monthlyGoal: 'ماہانہ ہدف',
   streak: 'تسلسل',
   dailyGoalDone: 'آج کا ہدف پورا! 🎉',
+  stats: 'اعداد و شمار',
+  last7Days: 'پچھلے 7 دن',
+  total: 'کل',
+  currentStreak: 'موجودہ تسلسل',
+  bestStreak: 'سب سے لمبا تسلسل',
+  badges: 'بیجز',
+  nDays: '{n} دن',
+  newBadge: 'نیا بیج: {n} دن کا تسلسل! 🏅',
 };
 
 const id: Strings = {
@@ -386,6 +474,14 @@ const id: Strings = {
   monthlyGoal: 'Target bulanan',
   streak: 'Beruntun',
   dailyGoalDone: 'Target harian tercapai! 🎉',
+  stats: 'Statistik',
+  last7Days: '7 hari terakhir',
+  total: 'Total',
+  currentStreak: 'Beruntun saat ini',
+  bestStreak: 'Beruntun terbaik',
+  badges: 'Lencana',
+  nDays: '{n} hari',
+  newBadge: 'Lencana baru: {n} hari beruntun! 🏅',
 };
 
 const de: Strings = {
@@ -418,6 +514,14 @@ const de: Strings = {
   monthlyGoal: 'Monatsziel',
   streak: 'Serie',
   dailyGoalDone: 'Tagesziel erreicht! 🎉',
+  stats: 'Statistik',
+  last7Days: 'Letzte 7 Tage',
+  total: 'Gesamt',
+  currentStreak: 'Aktuelle Serie',
+  bestStreak: 'Längste Serie',
+  badges: 'Abzeichen',
+  nDays: '{n} Tage',
+  newBadge: 'Neues Abzeichen: {n}-Tage-Serie! 🏅',
 };
 
 const ja: Strings = {
@@ -450,6 +554,14 @@ const ja: Strings = {
   monthlyGoal: '月の目標',
   streak: '連続',
   dailyGoalDone: '今日の目標達成！🎉',
+  stats: '統計',
+  last7Days: '過去7日間',
+  total: '合計',
+  currentStreak: '現在の連続',
+  bestStreak: '最長連続',
+  badges: 'バッジ',
+  nDays: '{n}日',
+  newBadge: '新しいバッジ：{n}日連続！🏅',
 };
 
 const ko: Strings = {
@@ -482,6 +594,14 @@ const ko: Strings = {
   monthlyGoal: '월간 목표',
   streak: '연속',
   dailyGoalDone: '오늘 목표 달성! 🎉',
+  stats: '통계',
+  last7Days: '최근 7일',
+  total: '합계',
+  currentStreak: '현재 연속',
+  bestStreak: '최장 연속',
+  badges: '배지',
+  nDays: '{n}일',
+  newBadge: '새 배지: {n}일 연속! 🏅',
 };
 
 const it: Strings = {
@@ -514,6 +634,14 @@ const it: Strings = {
   monthlyGoal: 'Obiettivo mensile',
   streak: 'Serie',
   dailyGoalDone: 'Obiettivo del giorno raggiunto! 🎉',
+  stats: 'Statistiche',
+  last7Days: 'Ultimi 7 giorni',
+  total: 'Totale',
+  currentStreak: 'Serie attuale',
+  bestStreak: 'Serie migliore',
+  badges: 'Badge',
+  nDays: '{n} giorni',
+  newBadge: 'Nuovo badge: serie di {n} giorni! 🏅',
 };
 
 const vi: Strings = {
@@ -546,6 +674,14 @@ const vi: Strings = {
   monthlyGoal: 'Mục tiêu tháng',
   streak: 'Chuỗi',
   dailyGoalDone: 'Đã đạt mục tiêu hôm nay! 🎉',
+  stats: 'Thống kê',
+  last7Days: '7 ngày qua',
+  total: 'Tổng',
+  currentStreak: 'Chuỗi hiện tại',
+  bestStreak: 'Chuỗi dài nhất',
+  badges: 'Huy hiệu',
+  nDays: '{n} ngày',
+  newBadge: 'Huy hiệu mới: chuỗi {n} ngày! 🏅',
 };
 
 // Ordered roughly by total number of speakers worldwide.
@@ -585,13 +721,22 @@ function deviceLanguage(): LanguageCode {
   }
 }
 
-let current: Strings = byCode.get(deviceLanguage())!;
+let currentCode: LanguageCode = deviceLanguage();
+let current: Strings = byCode.get(currentCode)!;
 
 /** Switch the UI language. Call before rendering components that use t(). */
 export function setLanguage(setting: LanguageSetting): void {
-  current = byCode.get(setting === 'auto' ? deviceLanguage() : setting) ?? en;
+  currentCode = setting === 'auto' ? deviceLanguage() : setting;
+  current = byCode.get(currentCode) ?? en;
 }
 
-export function t(key: StringKey): string {
-  return current[key];
+/** BCP 47 code of the active UI language, for Intl date formatting. */
+export function languageCode(): string {
+  return currentCode === 'zh' ? 'zh-Hans' : currentCode;
+}
+
+/** Translate; `{name}` placeholders are filled from `vars`. */
+export function t(key: StringKey, vars?: Record<string, string | number>): string {
+  const s = current[key];
+  return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : s;
 }

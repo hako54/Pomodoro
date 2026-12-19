@@ -3,13 +3,15 @@ import { AppState } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { t } from './i18n';
 import { cancelEndNotification, scheduleEndNotification } from './notifications';
-import { computeProgress } from './goals';
+import { badgesFor, bestStreak, computeProgress } from './goals';
 import {
   dayKey,
   DEFAULT_SETTINGS,
   History,
+  loadBadges,
   loadHistory,
   loadSettings,
+  saveBadges,
   saveHistory,
   saveSettings,
   Settings,
@@ -30,15 +32,23 @@ export function usePomodoro() {
   const [running, setRunning] = useState(false);
   const [cycleCount, setCycleCount] = useState(0); // focus sessions completed in the current cycle
   const [history, setHistory] = useState<History>({});
-  const [goalReached, setGoalReached] = useState(false);
+  const [badges, setBadges] = useState<number[]>([]);
+  // Short message shown on the main screen after a milestone.
+  const [celebration, setCelebration] = useState<{ kind: 'goal' } | { kind: 'badge'; days: number } | null>(
+    null,
+  );
   const endAt = useRef<number | null>(null);
 
   useEffect(() => {
-    loadSettings().then((s) => {
+    Promise.all([loadSettings(), loadHistory(), loadBadges()]).then(([s, h, b]) => {
       setSettings(s);
       setRemaining(durationMs('focus', s));
+      setHistory(h);
+      // Also award badges for streaks recorded before badges existed.
+      const all = [...new Set([...b, ...badgesFor(bestStreak(h, s.dailyGoal))])].sort((x, y) => x - y);
+      setBadges(all);
+      if (all.length !== b.length) saveBadges(all);
     });
-    loadHistory().then(setHistory);
   }, []);
 
   const start = useCallback((ms: number, nextMode: Mode) => {
@@ -66,7 +76,19 @@ export function usePomodoro() {
         const newHistory = { ...history, [key]: newToday };
         setHistory(newHistory);
         saveHistory(newHistory);
-        if (newToday === settings.dailyGoal) setGoalReached(true);
+        if (newToday === settings.dailyGoal) {
+          const earned = badgesFor(computeProgress(newHistory, settings.dailyGoal).streak).filter(
+            (d) => !badges.includes(d),
+          );
+          if (earned.length) {
+            const all = [...badges, ...earned].sort((x, y) => x - y);
+            setBadges(all);
+            saveBadges(all);
+            setCelebration({ kind: 'badge', days: earned[earned.length - 1] });
+          } else {
+            setCelebration({ kind: 'goal' });
+          }
+        }
       }
       if (newCycle >= settings.longBreakInterval) {
         next = 'longBreak';
@@ -80,7 +102,7 @@ export function usePomodoro() {
     setMode(next);
     setRemaining(ms);
     if (settings.autoStart) start(ms, next);
-  }, [mode, cycleCount, history, settings, start]);
+  }, [mode, cycleCount, history, badges, settings, start]);
 
   // Tick. Time is derived from a wall-clock end timestamp, so it stays correct
   // when the app is backgrounded and resumed.
@@ -146,12 +168,12 @@ export function usePomodoro() {
     [running, mode, settings],
   );
 
-  // Hide the "daily goal reached" banner after a few seconds.
+  // Hide the milestone banner after a few seconds.
   useEffect(() => {
-    if (!goalReached) return;
-    const id = setTimeout(() => setGoalReached(false), 5000);
+    if (!celebration) return;
+    const id = setTimeout(() => setCelebration(null), 6000);
     return () => clearTimeout(id);
-  }, [goalReached]);
+  }, [celebration]);
 
   return {
     settings,
@@ -161,7 +183,9 @@ export function usePomodoro() {
     running,
     cycleCount,
     progress: computeProgress(history, settings.dailyGoal),
-    goalReached,
+    history,
+    badges,
+    celebration,
     toggle,
     reset,
     skip,

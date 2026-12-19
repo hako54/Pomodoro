@@ -77,3 +77,21 @@ export async function saveHistory(history: History): Promise<void> {
     await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(kept));
   } catch {}
 }
+
+const BADGES_KEY = 'pomodoro.badges';
+
+/** Streak badges earned so far (in days). Kept even if the daily goal is raised later. */
+export async function loadBadges(): Promise<number[]> {
+  try {
+    const raw = await AsyncStorage.getItem(BADGES_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function saveBadges(badges: number[]): Promise<void> {
+  try {
+    await AsyncStorage.setItem(BADGES_KEY, JSON.stringify(badges));
+  } catch {}
+}
