@@ -1,0 +1,134 @@
+name: Android
+
+# main'e her gönderimde:
+# 1) Test APK'sı derler (hesap gerekmez) ve sabit bağlantıya koyar:
+#    https://github.com/hako54/Pomodoro/releases/download/android-latest/pomodoro.apk
+# 2) EXPO_TOKEN sırrı varsa, Google Play için imzalı AAB'yi EAS'te derler.
+#    İmza anahtarını EAS üretir ve saklar (depoya ya da GitHub'a hiç girmez).
+#    Bir kerelik: expo.dev → Account settings → Access tokens → Create token,
+#    sonra GitHub → Settings → Secrets and variables → Actions → New secret: EXPO_TOKEN.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'store/**'
+      - 'design/**'
+      - '**.md'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - 'store/**'
+      - 'design/**'
+      - '**.md'
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Android projesini üret
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Test APK derle
+        working-directory: android
+        env:
+          GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4g
+        # Telefonlar (arm64) ve bilgisayardaki emülatörler (x86_64) için
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
+
+      - name: APK dosyasını adlandır
+        run: cp android/app/build/outputs/apk/release/app-release.apk pomodoro.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pomodoro-apk
+          path: pomodoro.apk
+          retention-days: 30
+
+      - name: Sabit bağlantıya yükle
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Pomodoro – Android test APK
+          body: |
+            Son test sürümü (commit ${{ github.sha }}).
+            Android telefona indirip kurun; "bilinmeyen kaynaklardan yükleme" izni gerekir.
+            Google Play'e yüklenecek paket bu değil: Play için AAB, EAS'te derlenir.
+          prerelease: true
+          files: pomodoro.apk
+
+  play:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - name: EXPO_TOKEN var mı?
+        id: token
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::notice::EXPO_TOKEN sırrı yok; Google Play paketi (AAB) atlandı. Kurulum: .github/workflows/android.yml başındaki açıklama."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.ok == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.token.outputs.ok == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Bağımlılıkları kur
+        if: steps.token.outputs.ok == 'true'
+        run: npm ci && npm install --no-save eas-cli@latest
+
+      - name: EAS projesine bağla
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          npx eas whoami
+          if ! node -e 'process.exit(require("./app.json").expo.extra?.eas?.projectId ? 0 : 1)'; then
+            # İlk çalıştırma: Expo hesabında projeyi oluşturur ya da aynı adlı projeye bağlar
+            npx eas init --non-interactive --force
+            echo "::notice::EAS proje kimliği: $(node -p 'require("./app.json").expo.extra.eas.projectId') (app.json'a eklenmeli)"
+          fi
+
+      - name: Google Play paketi (AAB) derle
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          npx eas build --platform android --profile production --non-interactive --wait --json > build.json
+          URL=$(node -p 'require("./build.json")[0].artifacts.buildUrl')
+          VC=$(node -p 'require("./build.json")[0].appBuildVersion')
+          echo "AAB (versionCode $VC): $URL"
+          {
+            echo "### Google Play paketi hazır"
+            echo "versionCode $VC: [AAB indir]($URL)"
+            echo "İlk sürüm Play Console'a elle yüklenir: Test → Dahili test → Yeni sürüm oluştur → AAB'yi yükle."
+          } >> "$GITHUB_STEP_SUMMARY"

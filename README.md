@@ -27,6 +27,15 @@ Bir kerelik hazırlık:
 
 Derleme numarası her seferinde TestFlight'taki en büyük numaradan büyük seçilir.
 
+## Android (otomatik)
+`main`'e her gönderimde `.github/workflows/android.yml` çalışır:
+
+- **Test APK'sı** (hesap gerekmez): Android telefona doğrudan kurulur; her zaman şu bağlantıdadır:
+  https://github.com/hako54/Pomodoro/releases/download/android-latest/pomodoro.apk
+- **Google Play paketi (AAB):** `EXPO_TOKEN` sırrı eklendiyse EAS'te derlenir ve imzalanır. İmza anahtarını EAS üretir ve saklar; bağlantı iş akışının özet sayfasında çıkar.
+  Bir kerelik: [expo.dev](https://expo.dev) hesabı → Account settings → Access tokens → Create token → GitHub'da Settings → Secrets and variables → Actions → New repository secret: `EXPO_TOKEN`.
+- **Play'e ilk yükleme elle yapılır** (Google kuralı): Play Console → Uygulama oluştur → Test → Dahili test → Yeni sürüm → AAB'yi yükle.
+
 ## Mağazalara yayınlama (EAS)
 Derleme ve gönderim Expo'nun bulut servisi EAS ile yapılır; Mac, Xcode veya Android Studio gerekmez. Ayarlar `eas.json` içindedir.
 
