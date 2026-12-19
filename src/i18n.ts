@@ -23,6 +23,14 @@ const en = {
   systemLanguage: 'Device language',
   reset: 'Reset',
   skip: 'Skip',
+  thisWeek: 'This week',
+  thisMonth: 'This month',
+  goals: 'Goals',
+  dailyGoal: 'Daily goal',
+  weeklyGoal: 'Weekly goal',
+  monthlyGoal: 'Monthly goal',
+  streak: 'Streak',
+  dailyGoalDone: 'Daily goal reached! 🎉',
 };
 
 export type StringKey = keyof typeof en;
@@ -50,6 +58,14 @@ const tr: Strings = {
   systemLanguage: 'Cihaz dili',
   reset: 'Sıfırla',
   skip: 'Atla',
+  thisWeek: 'Bu hafta',
+  thisMonth: 'Bu ay',
+  goals: 'Hedefler',
+  dailyGoal: 'Günlük hedef',
+  weeklyGoal: 'Haftalık hedef',
+  monthlyGoal: 'Aylık hedef',
+  streak: 'Seri',
+  dailyGoalDone: 'Günlük hedef tamam! 🎉',
 };
 
 const zh: Strings = {
@@ -74,6 +90,14 @@ const zh: Strings = {
   systemLanguage: '跟随设备',
   reset: '重置',
   skip: '跳过',
+  thisWeek: '本周',
+  thisMonth: '本月',
+  goals: '目标',
+  dailyGoal: '每日目标',
+  weeklyGoal: '每周目标',
+  monthlyGoal: '每月目标',
+  streak: '连续',
+  dailyGoalDone: '今日目标达成！🎉',
 };
 
 const hi: Strings = {
@@ -98,6 +122,14 @@ const hi: Strings = {
   systemLanguage: 'डिवाइस की भाषा',
   reset: 'रीसेट',
   skip: 'छोड़ें',
+  thisWeek: 'इस हफ़्ते',
+  thisMonth: 'इस महीने',
+  goals: 'लक्ष्य',
+  dailyGoal: 'दैनिक लक्ष्य',
+  weeklyGoal: 'साप्ताहिक लक्ष्य',
+  monthlyGoal: 'मासिक लक्ष्य',
+  streak: 'लगातार',
+  dailyGoalDone: 'आज का लक्ष्य पूरा! 🎉',
 };
 
 const es: Strings = {
@@ -122,6 +154,14 @@ const es: Strings = {
   systemLanguage: 'Idioma del dispositivo',
   reset: 'Reiniciar',
   skip: 'Saltar',
+  thisWeek: 'Esta semana',
+  thisMonth: 'Este mes',
+  goals: 'Metas',
+  dailyGoal: 'Meta diaria',
+  weeklyGoal: 'Meta semanal',
+  monthlyGoal: 'Meta mensual',
+  streak: 'Racha',
+  dailyGoalDone: '¡Meta diaria cumplida! 🎉',
 };
 
 const fr: Strings = {
@@ -146,6 +186,14 @@ const fr: Strings = {
   systemLanguage: "Langue de l'appareil",
   reset: 'Réinitialiser',
   skip: 'Passer',
+  thisWeek: 'Cette semaine',
+  thisMonth: 'Ce mois-ci',
+  goals: 'Objectifs',
+  dailyGoal: 'Objectif quotidien',
+  weeklyGoal: 'Objectif hebdo',
+  monthlyGoal: 'Objectif mensuel',
+  streak: 'Série',
+  dailyGoalDone: 'Objectif du jour atteint ! 🎉',
 };
 
 const ar: Strings = {
@@ -170,6 +218,14 @@ const ar: Strings = {
   systemLanguage: 'لغة الجهاز',
   reset: 'إعادة تعيين',
   skip: 'تخطٍّ',
+  thisWeek: 'هذا الأسبوع',
+  thisMonth: 'هذا الشهر',
+  goals: 'الأهداف',
+  dailyGoal: 'الهدف اليومي',
+  weeklyGoal: 'الهدف الأسبوعي',
+  monthlyGoal: 'الهدف الشهري',
+  streak: 'سلسلة',
+  dailyGoalDone: 'تم بلوغ الهدف اليومي! 🎉',
 };
 
 const bn: Strings = {
@@ -194,6 +250,14 @@ const bn: Strings = {
   systemLanguage: 'ডিভাইসের ভাষা',
   reset: 'রিসেট',
   skip: 'এড়িয়ে যান',
+  thisWeek: 'এই সপ্তাহ',
+  thisMonth: 'এই মাস',
+  goals: 'লক্ষ্য',
+  dailyGoal: 'দৈনিক লক্ষ্য',
+  weeklyGoal: 'সাপ্তাহিক লক্ষ্য',
+  monthlyGoal: 'মাসিক লক্ষ্য',
+  streak: 'টানা',
+  dailyGoalDone: 'আজকের লক্ষ্য পূরণ! 🎉',
 };
 
 const pt: Strings = {
@@ -218,6 +282,14 @@ const pt: Strings = {
   systemLanguage: 'Idioma do dispositivo',
   reset: 'Reiniciar',
   skip: 'Pular',
+  thisWeek: 'Esta semana',
+  thisMonth: 'Este mês',
+  goals: 'Metas',
+  dailyGoal: 'Meta diária',
+  weeklyGoal: 'Meta semanal',
+  monthlyGoal: 'Meta mensal',
+  streak: 'Sequência',
+  dailyGoalDone: 'Meta diária concluída! 🎉',
 };
 
 const ru: Strings = {
@@ -242,6 +314,14 @@ const ru: Strings = {
   systemLanguage: 'Язык устройства',
   reset: 'Сбросить',
   skip: 'Пропустить',
+  thisWeek: 'Эта неделя',
+  thisMonth: 'Этот месяц',
+  goals: 'Цели',
+  dailyGoal: 'Цель на день',
+  weeklyGoal: 'Цель на неделю',
+  monthlyGoal: 'Цель на месяц',
+  streak: 'Серия',
+  dailyGoalDone: 'Цель дня выполнена! 🎉',
 };
 
 const ur: Strings = {
@@ -266,6 +346,14 @@ const ur: Strings = {
   systemLanguage: 'آلے کی زبان',
   reset: 'ری سیٹ',
   skip: 'چھوڑیں',
+  thisWeek: 'اس ہفتے',
+  thisMonth: 'اس مہینے',
+  goals: 'اہداف',
+  dailyGoal: 'روزانہ ہدف',
+  weeklyGoal: 'ہفتہ وار ہدف',
+  monthlyGoal: 'ماہانہ ہدف',
+  streak: 'تسلسل',
+  dailyGoalDone: 'آج کا ہدف پورا! 🎉',
 };
 
 const id: Strings = {
@@ -290,6 +378,14 @@ const id: Strings = {
   systemLanguage: 'Bahasa perangkat',
   reset: 'Atur ulang',
   skip: 'Lewati',
+  thisWeek: 'Minggu ini',
+  thisMonth: 'Bulan ini',
+  goals: 'Target',
+  dailyGoal: 'Target harian',
+  weeklyGoal: 'Target mingguan',
+  monthlyGoal: 'Target bulanan',
+  streak: 'Beruntun',
+  dailyGoalDone: 'Target harian tercapai! 🎉',
 };
 
 const de: Strings = {
@@ -314,6 +410,14 @@ const de: Strings = {
   systemLanguage: 'Gerätesprache',
   reset: 'Zurücksetzen',
   skip: 'Überspringen',
+  thisWeek: 'Diese Woche',
+  thisMonth: 'Dieser Monat',
+  goals: 'Ziele',
+  dailyGoal: 'Tagesziel',
+  weeklyGoal: 'Wochenziel',
+  monthlyGoal: 'Monatsziel',
+  streak: 'Serie',
+  dailyGoalDone: 'Tagesziel erreicht! 🎉',
 };
 
 const ja: Strings = {
@@ -338,6 +442,14 @@ const ja: Strings = {
   systemLanguage: '端末の言語',
   reset: 'リセット',
   skip: 'スキップ',
+  thisWeek: '今週',
+  thisMonth: '今月',
+  goals: '目標',
+  dailyGoal: '1日の目標',
+  weeklyGoal: '週の目標',
+  monthlyGoal: '月の目標',
+  streak: '連続',
+  dailyGoalDone: '今日の目標達成！🎉',
 };
 
 const ko: Strings = {
@@ -362,6 +474,14 @@ const ko: Strings = {
   systemLanguage: '기기 언어',
   reset: '초기화',
   skip: '건너뛰기',
+  thisWeek: '이번 주',
+  thisMonth: '이번 달',
+  goals: '목표',
+  dailyGoal: '일일 목표',
+  weeklyGoal: '주간 목표',
+  monthlyGoal: '월간 목표',
+  streak: '연속',
+  dailyGoalDone: '오늘 목표 달성! 🎉',
 };
 
 const it: Strings = {
@@ -386,6 +506,14 @@ const it: Strings = {
   systemLanguage: 'Lingua del dispositivo',
   reset: 'Azzera',
   skip: 'Salta',
+  thisWeek: 'Questa settimana',
+  thisMonth: 'Questo mese',
+  goals: 'Obiettivi',
+  dailyGoal: 'Obiettivo giornaliero',
+  weeklyGoal: 'Obiettivo settimanale',
+  monthlyGoal: 'Obiettivo mensile',
+  streak: 'Serie',
+  dailyGoalDone: 'Obiettivo del giorno raggiunto! 🎉',
 };
 
 const vi: Strings = {
@@ -410,6 +538,14 @@ const vi: Strings = {
   systemLanguage: 'Ngôn ngữ thiết bị',
   reset: 'Đặt lại',
   skip: 'Bỏ qua',
+  thisWeek: 'Tuần này',
+  thisMonth: 'Tháng này',
+  goals: 'Mục tiêu',
+  dailyGoal: 'Mục tiêu ngày',
+  weeklyGoal: 'Mục tiêu tuần',
+  monthlyGoal: 'Mục tiêu tháng',
+  streak: 'Chuỗi',
+  dailyGoalDone: 'Đã đạt mục tiêu hôm nay! 🎉',
 };
 
 // Ordered roughly by total number of speakers worldwide.

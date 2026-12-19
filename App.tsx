@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-na
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useKeepAwake } from 'expo-keep-awake';
+import { GoalRings } from './src/components/GoalRings';
 import { ProgressRing } from './src/components/ProgressRing';
 import { SettingsSheet } from './src/components/SettingsSheet';
 import { setLanguage, t } from './src/i18n';
@@ -37,7 +38,7 @@ function PomodoroScreen() {
   const { width, height } = useWindowDimensions();
   // Scale the whole layout up on tablets so it doesn't float tiny in the middle.
   const k = Math.min(Math.max(Math.min(width / 393, height / 852), 1), 1.8);
-  const ringSize = Math.min(width - 64, 320 * k);
+  const ringSize = Math.min(width - 64, 320 * k, height * 0.36);
   const color = COLORS[p.mode];
 
   useEffect(() => {
@@ -105,12 +106,29 @@ function PomodoroScreen() {
         <Text style={[styles.mainBtnText, { color, fontSize: 22 * k }]}>{startLabel}</Text>
       </Pressable>
 
+      <View style={styles.goals}>
+        {p.goalReached ? (
+          <Text style={[styles.banner, { fontSize: 18 * k }]} accessibilityLiveRegion="polite">
+            {t('dailyGoalDone')}
+          </Text>
+        ) : (
+          <GoalRings
+            size={52 * k}
+            goals={[
+              { label: t('today'), value: p.progress.today, goal: p.settings.dailyGoal },
+              { label: t('thisWeek'), value: p.progress.week, goal: p.settings.weeklyGoal },
+              { label: t('thisMonth'), value: p.progress.month, goal: p.settings.monthlyGoal },
+            ]}
+          />
+        )}
+      </View>
+
       <View style={styles.secondary}>
         <Pressable onPress={p.reset} hitSlop={12} accessibilityLabel={t('reset')}>
           <Text style={[styles.icon, { fontSize: 28 * k }]}>↺</Text>
         </Pressable>
         <Text style={[styles.today, { fontSize: 16 * k }]}>
-          {t('today')}: {p.todayCount} 🍅
+          {t('streak')}: {p.progress.streak} 🔥
         </Text>
         <Pressable onPress={p.skip} hitSlop={12} accessibilityLabel={t('skip')}>
           <Text style={[styles.icon, { fontSize: 28 * k }]}>⏭︎</Text>
@@ -183,4 +201,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   today: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  goals: { minHeight: 100, justifyContent: 'center' },
+  banner: { color: '#fff', fontWeight: '800', textAlign: 'center', paddingHorizontal: 24 },
 });
