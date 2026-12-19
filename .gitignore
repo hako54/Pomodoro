@@ -42,3 +42,4 @@ yarn-error.*
 
 # EAS / store credentials
 google-service-account.json
+__pycache__/
