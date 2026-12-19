@@ -5,7 +5,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useKeepAwake } from 'expo-keep-awake';
 import { ProgressRing } from './src/components/ProgressRing';
 import { SettingsSheet } from './src/components/SettingsSheet';
-import { t } from './src/i18n';
+import { setLanguage, t } from './src/i18n';
 import { setupNotifications } from './src/notifications';
 import { Mode, usePomodoro } from './src/usePomodoro';
 
@@ -15,11 +15,7 @@ const COLORS: Record<Mode, string> = {
   longBreak: '#3D6FD8',
 };
 
-const MODES: { key: Mode; label: string }[] = [
-  { key: 'focus', label: t('focus') },
-  { key: 'shortBreak', label: t('shortBreak') },
-  { key: 'longBreak', label: t('longBreak') },
-];
+const MODES: Mode[] = ['focus', 'shortBreak', 'longBreak'];
 
 function formatTime(ms: number): string {
   const total = Math.ceil(ms / 1000);
@@ -35,6 +31,8 @@ function KeepAwake() {
 
 function PomodoroScreen() {
   const p = usePomodoro();
+  // Apply the chosen language before anything below calls t().
+  setLanguage(p.settings.language);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { width, height } = useWindowDimensions();
   // Scale the whole layout up on tablets so it doesn't float tiny in the middle.
@@ -63,16 +61,16 @@ function PomodoroScreen() {
       <View style={styles.tabs}>
         {MODES.map((m) => (
           <Pressable
-            key={m.key}
-            onPress={() => p.selectMode(m.key)}
+            key={m}
+            onPress={() => p.selectMode(m)}
             style={[
               styles.tab,
               { paddingVertical: 8 * k, paddingHorizontal: 12 * k },
-              p.mode === m.key && styles.tabActive,
+              p.mode === m && styles.tabActive,
             ]}
           >
             <Text style={[styles.tabText, { fontSize: 14 * k }]} numberOfLines={1}>
-              {m.label}
+              {t(m)}
             </Text>
           </Pressable>
         ))}
@@ -108,13 +106,13 @@ function PomodoroScreen() {
       </Pressable>
 
       <View style={styles.secondary}>
-        <Pressable onPress={p.reset} hitSlop={12} accessibilityLabel="Reset">
+        <Pressable onPress={p.reset} hitSlop={12} accessibilityLabel={t('reset')}>
           <Text style={[styles.icon, { fontSize: 28 * k }]}>↺</Text>
         </Pressable>
         <Text style={[styles.today, { fontSize: 16 * k }]}>
           {t('today')}: {p.todayCount} 🍅
         </Text>
-        <Pressable onPress={p.skip} hitSlop={12} accessibilityLabel="Skip">
+        <Pressable onPress={p.skip} hitSlop={12} accessibilityLabel={t('skip')}>
           <Text style={[styles.icon, { fontSize: 28 * k }]}>⏭︎</Text>
         </Pressable>
       </View>
