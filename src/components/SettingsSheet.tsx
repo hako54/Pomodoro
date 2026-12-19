@@ -1,15 +1,7 @@
-import { useState } from "react";
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  View,
-} from "react-native";
-import { LANGUAGES, LanguageSetting, t } from "../i18n";
-import { Settings } from "../storage";
+import { useState } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { LANGUAGES, LanguageSetting, t } from '../i18n';
+import { Settings } from '../storage';
 
 type Props = {
   visible: boolean;
@@ -62,54 +54,36 @@ function Stepper({
   );
 }
 
-export function SettingsSheet({
-  visible,
-  settings,
-  accent,
-  onChange,
-  onClose,
-}: Props) {
+export function SettingsSheet({ visible, settings, accent, onChange, onClose }: Props) {
   const [picking, setPicking] = useState(false);
   const set = (patch: Partial<Settings>) => onChange({ ...settings, ...patch });
   const close = () => {
     setPicking(false);
     onClose();
   };
-  const languageName =
-    settings.language === "auto"
-      ? t("systemLanguage")
-      : LANGUAGES.find((l) => l.code === settings.language)?.name;
+  // A language removed in a later version counts as "device language".
+  const chosen = LANGUAGES.find((l) => l.code === settings.language);
+  const languageName = chosen?.name ?? t('systemLanguage');
   const options: { code: LanguageSetting; name: string }[] = [
-    { code: "auto", name: t("systemLanguage") },
+    { code: 'auto', name: t('systemLanguage') },
     ...LANGUAGES,
   ];
 
   if (picking) {
     return (
-      <Modal
-        visible={visible}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setPicking(false)}
-      >
+      <Modal visible={visible} transparent animationType="slide" onRequestClose={() => setPicking(false)}>
         <View style={styles.root}>
           <Pressable style={styles.backdrop} onPress={close} />
           <View style={[styles.sheet, styles.pickerSheet]}>
             <View style={styles.pickerHeader}>
-              <Pressable
-                hitSlop={12}
-                onPress={() => setPicking(false)}
-                accessibilityRole="button"
-              >
-                <Text style={[styles.back, { color: accent }]}>
-                  ‹ {t("settings")}
-                </Text>
+              <Pressable hitSlop={12} onPress={() => setPicking(false)} accessibilityRole="button">
+                <Text style={[styles.back, { color: accent }]}>‹ {t('settings')}</Text>
               </Pressable>
             </View>
-            <Text style={styles.title}>{t("language")}</Text>
+            <Text style={styles.title}>{t('language')}</Text>
             <ScrollView>
               {options.map((o) => {
-                const selected = settings.language === o.code;
+                const selected = (chosen?.code ?? 'auto') === o.code;
                 return (
                   <Pressable
                     key={o.code}
@@ -122,9 +96,7 @@ export function SettingsSheet({
                     }}
                   >
                     <Text style={styles.label}>{o.name}</Text>
-                    {selected && (
-                      <Text style={[styles.check, { color: accent }]}>✓</Text>
-                    )}
+                    {selected && <Text style={[styles.check, { color: accent }]}>✓</Text>}
                   </Pressable>
                 );
               })}
@@ -136,70 +108,59 @@ export function SettingsSheet({
   }
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={close}
-    >
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
       <View style={styles.root}>
         <Pressable style={styles.backdrop} onPress={close} />
         <View style={[styles.sheet, styles.mainSheet]}>
           <ScrollView contentContainerStyle={styles.content}>
-            <Text style={styles.title}>{t("settings")}</Text>
-            <Pressable
-              style={styles.row}
-              accessibilityRole="button"
-              onPress={() => setPicking(true)}
-            >
-              <Text style={styles.label}>{t("language")}</Text>
+            <Text style={styles.title}>{t('settings')}</Text>
+            <Pressable style={styles.row} accessibilityRole="button" onPress={() => setPicking(true)}>
+              <Text style={styles.label}>{t('language')}</Text>
               <Text style={styles.langValue}>{languageName} ›</Text>
             </Pressable>
             <Stepper
-              label={t("focus")}
+              label={t('focus')}
               value={settings.focusMinutes}
-              unit={t("minutes")}
+              unit={t('minutes')}
               min={1}
               max={90}
               onChange={(v) => set({ focusMinutes: v })}
             />
             <Stepper
-              label={t("shortBreak")}
+              label={t('shortBreak')}
               value={settings.shortBreakMinutes}
-              unit={t("minutes")}
+              unit={t('minutes')}
               min={1}
               max={30}
               onChange={(v) => set({ shortBreakMinutes: v })}
             />
             <Stepper
-              label={t("longBreak")}
+              label={t('longBreak')}
               value={settings.longBreakMinutes}
-              unit={t("minutes")}
+              unit={t('minutes')}
               min={1}
               max={60}
               onChange={(v) => set({ longBreakMinutes: v })}
             />
             <Stepper
-              label={t("longBreakEvery")}
+              label={t('longBreakEvery')}
               value={settings.longBreakInterval}
-              unit={t("sessions")}
+              unit={t('sessions')}
               min={2}
               max={8}
               onChange={(v) => set({ longBreakInterval: v })}
             />
             <View style={styles.row}>
-              <Text style={styles.label}>{t("autoStart")}</Text>
+              <Text style={styles.label}>{t('autoStart')}</Text>
               <Switch
                 value={settings.autoStart}
                 onValueChange={(v) => set({ autoStart: v })}
                 trackColor={{ true: accent }}
               />
             </View>
-            <Text style={[styles.section, { color: accent }]}>
-              {t("goals")}
-            </Text>
+            <Text style={[styles.section, { color: accent }]}>{t('goals')}</Text>
             <Stepper
-              label={t("dailyGoal")}
+              label={t('dailyGoal')}
               value={settings.dailyGoal}
               unit="🍅"
               min={1}
@@ -207,7 +168,7 @@ export function SettingsSheet({
               onChange={(v) => set({ dailyGoal: v })}
             />
             <Stepper
-              label={t("weeklyGoal")}
+              label={t('weeklyGoal')}
               value={settings.weeklyGoal}
               unit="🍅"
               min={5}
@@ -216,7 +177,7 @@ export function SettingsSheet({
               onChange={(v) => set({ weeklyGoal: v })}
             />
             <Stepper
-              label={t("monthlyGoal")}
+              label={t('monthlyGoal')}
               value={settings.monthlyGoal}
               unit="🍅"
               min={10}
@@ -225,11 +186,8 @@ export function SettingsSheet({
               onChange={(v) => set({ monthlyGoal: v })}
             />
           </ScrollView>
-          <Pressable
-            style={[styles.doneBtn, { backgroundColor: accent }]}
-            onPress={close}
-          >
-            <Text style={styles.doneText}>{t("done")}</Text>
+          <Pressable style={[styles.doneBtn, { backgroundColor: accent }]} onPress={close}>
+            <Text style={styles.doneText}>{t('done')}</Text>
           </Pressable>
         </View>
       </View>
@@ -238,78 +196,78 @@ export function SettingsSheet({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, justifyContent: "flex-end" },
+  root: { flex: 1, justifyContent: 'flex-end' },
   backdrop: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: "rgba(0,0,0,0.4)",
+    backgroundColor: 'rgba(0,0,0,0.4)',
   },
   sheet: {
-    width: "100%",
+    width: '100%',
     maxWidth: 640,
-    alignSelf: "center",
-    backgroundColor: "#fff",
+    alignSelf: 'center',
+    backgroundColor: '#fff',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 24,
     paddingBottom: 40,
     gap: 8,
   },
-  title: { fontSize: 20, fontWeight: "700", marginBottom: 8, color: "#222" },
+  title: { fontSize: 20, fontWeight: '700', marginBottom: 8, color: '#222' },
   row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingVertical: 8,
   },
-  label: { fontSize: 16, color: "#333", flexShrink: 1, marginRight: 12 },
-  stepper: { flexDirection: "row", alignItems: "center", gap: 8 },
+  label: { fontSize: 16, color: '#333', flexShrink: 1, marginRight: 12 },
+  stepper: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   stepBtn: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "#f0f0f0",
-    alignItems: "center",
-    justifyContent: "center",
+    backgroundColor: '#f0f0f0',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  stepText: { fontSize: 20, fontWeight: "600", color: "#333" },
+  stepText: { fontSize: 20, fontWeight: '600', color: '#333' },
   value: {
     minWidth: 72,
-    textAlign: "center",
+    textAlign: 'center',
     fontSize: 16,
-    fontWeight: "600",
-    color: "#222",
+    fontWeight: '600',
+    color: '#222',
   },
-  pickerSheet: { maxHeight: "80%" },
-  mainSheet: { maxHeight: "90%" },
+  pickerSheet: { maxHeight: '80%' },
+  mainSheet: { maxHeight: '90%' },
   content: { gap: 8 },
   section: {
     fontSize: 14,
-    fontWeight: "700",
+    fontWeight: '700',
     marginTop: 16,
-    textTransform: "uppercase",
+    textTransform: 'uppercase',
     letterSpacing: 1,
   },
-  pickerHeader: { flexDirection: "row" },
-  back: { fontSize: 16, fontWeight: "600" },
+  pickerHeader: { flexDirection: 'row' },
+  back: { fontSize: 16, fontWeight: '600' },
   langRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingVertical: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#e5e5e5",
+    borderBottomColor: '#e5e5e5',
   },
-  langValue: { fontSize: 16, color: "#666" },
-  check: { fontSize: 18, fontWeight: "700" },
+  langValue: { fontSize: 16, color: '#666' },
+  check: { fontSize: 18, fontWeight: '700' },
   doneBtn: {
     marginTop: 16,
     borderRadius: 14,
     paddingVertical: 14,
-    alignItems: "center",
+    alignItems: 'center',
   },
-  doneText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+  doneText: { color: '#fff', fontSize: 16, fontWeight: '700' },
 });
