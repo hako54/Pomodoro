@@ -95,3 +95,40 @@ export async function saveBadges(badges: number[]): Promise<void> {
     await AsyncStorage.setItem(BADGES_KEY, JSON.stringify(badges));
   } catch {}
 }
+
+const PROFILE_KEY = 'pomodoro.profile';
+const CHALLENGE_KEY = 'pomodoro.challenge';
+
+/** The local user as seen by challenge friends. */
+export type Profile = { id: string; name: string };
+
+export async function loadProfile(): Promise<Profile | null> {
+  try {
+    const raw = await AsyncStorage.getItem(PROFILE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveProfile(profile: Profile): Promise<void> {
+  try {
+    await AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  } catch {}
+}
+
+export async function loadChallenge<T>(): Promise<T | null> {
+  try {
+    const raw = await AsyncStorage.getItem(CHALLENGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveChallenge<T>(challenge: T | null): Promise<void> {
+  try {
+    if (challenge) await AsyncStorage.setItem(CHALLENGE_KEY, JSON.stringify(challenge));
+    else await AsyncStorage.removeItem(CHALLENGE_KEY);
+  } catch {}
+}

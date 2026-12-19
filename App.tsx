@@ -6,9 +6,11 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { GoalRings } from './src/components/GoalRings';
 import { ProgressRing } from './src/components/ProgressRing';
 import { SettingsSheet } from './src/components/SettingsSheet';
+import { ChallengeSheet } from './src/components/ChallengeSheet';
 import { StatsSheet } from './src/components/StatsSheet';
 import { setLanguage, t } from './src/i18n';
 import { setupNotifications } from './src/notifications';
+import { useChallenge } from './src/useChallenge';
 import { Mode, usePomodoro } from './src/usePomodoro';
 
 const COLORS: Record<Mode, string> = {
@@ -37,6 +39,15 @@ function PomodoroScreen() {
   setLanguage(p.settings.language);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
+  const ch = useChallenge();
+  const [challengeOpen, setChallengeOpen] = useState(false);
+  // An incoming challenge link opens the challenge sheet on top of everything else.
+  const linkPending = !!ch.linkResult && ch.linkResult.kind !== 'own';
+  const showChallenge = challengeOpen || linkPending;
+  const closeChallenge = () => {
+    setChallengeOpen(false);
+    ch.clearLinkResult();
+  };
   const { width, height } = useWindowDimensions();
   // Scale the whole layout up on tablets so it doesn't float tiny in the middle.
   const k = Math.min(Math.max(Math.min(width / 393, height / 852), 1), 1.8);
@@ -57,6 +68,9 @@ function PomodoroScreen() {
       <View style={styles.header}>
         <Text style={[styles.brand, { fontSize: 22 * k }]}>🍅 Pomodoro</Text>
         <View style={styles.headerButtons}>
+          <Pressable accessibilityLabel={t('challenge')} hitSlop={12} onPress={() => setChallengeOpen(true)}>
+            <Text style={[styles.icon, { fontSize: 24 * k }]}>🏁</Text>
+          </Pressable>
           <Pressable accessibilityLabel={t('stats')} hitSlop={12} onPress={() => setStatsOpen(true)}>
             <Text style={[styles.icon, { fontSize: 24 * k }]}>📊</Text>
           </Pressable>
@@ -115,9 +129,12 @@ function PomodoroScreen() {
 
       <View style={styles.goals}>
         {p.celebration ? (
-          <Text style={[styles.banner, { fontSize: 18 * k }]} accessibilityLiveRegion="polite">
-            {p.celebration.kind === 'badge' ? t('newBadge', { n: p.celebration.days }) : t('dailyGoalDone')}
-          </Text>
+          <Pressable disabled={!ch.challenge} onPress={() => setChallengeOpen(true)} accessibilityLiveRegion="polite">
+            <Text style={[styles.banner, { fontSize: 18 * k }]}>
+              {p.celebration.kind === 'badge' ? t('newBadge', { n: p.celebration.days }) : t('dailyGoalDone')}
+            </Text>
+            {ch.challenge && <Text style={[styles.bannerLink, { fontSize: 16 * k }]}>{t('tellFriends')}</Text>}
+          </Pressable>
         ) : (
           <Pressable onPress={() => setStatsOpen(true)} accessibilityRole="button" accessibilityHint={t('stats')}>
             <GoalRings
@@ -157,19 +174,38 @@ function PomodoroScreen() {
       </View>
 
       <SettingsSheet
-        visible={settingsOpen}
+        visible={settingsOpen && !linkPending}
         settings={p.settings}
         accent={color}
         onChange={p.updateSettings}
         onClose={() => setSettingsOpen(false)}
       />
       <StatsSheet
-        visible={statsOpen}
+        visible={statsOpen && !linkPending}
         history={p.history}
         badges={p.badges}
         dailyGoal={p.settings.dailyGoal}
         accent={color}
         onClose={() => setStatsOpen(false)}
+      />
+      <ChallengeSheet
+        visible={showChallenge}
+        accent={color}
+        history={p.history}
+        dailyGoal={p.settings.dailyGoal}
+        challenge={ch.challenge}
+        profile={ch.profile}
+        linkResult={ch.linkResult}
+        onClearLinkResult={ch.clearLinkResult}
+        onHandleText={ch.handleText}
+        onSetName={ch.setName}
+        onStart={ch.start}
+        onAccept={(payload) => {
+          ch.accept(payload);
+          setChallengeOpen(true); // stay on the challenge after joining
+        }}
+        onLeave={ch.leave}
+        onClose={closeChallenge}
       />
     </SafeAreaView>
   );
@@ -247,6 +283,7 @@ const styles = StyleSheet.create({
   },
   today: { color: '#fff', fontSize: 16, fontWeight: '600' },
   goals: { minHeight: 100, justifyContent: 'center' },
+  bannerLink: { color: '#fff', fontWeight: '700', textAlign: 'center', marginTop: 8, textDecorationLine: 'underline' },
   banner: {
     color: '#fff',
     fontWeight: '800',
