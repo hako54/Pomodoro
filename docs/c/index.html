@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomodoro Challenge</title>
+<meta name="description" content="Join a Pomodoro focus challenge.">
+<meta property="og:title" content="🍅 Pomodoro Challenge">
+<meta property="og:description" content="Join my focus challenge · Challenge'ıma katıl">
+<style>
+  :root { --accent: #E5533D; --bg: #fff; --text: #222; --muted: #666; --card: #f6f6f6; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #151515; --text: #eee; --muted: #aaa; --card: #222; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { background: var(--accent); color: #fff; padding: 28px 20px 24px; text-align: center; }
+  header h1 { margin: 0; font-size: 26px; }
+  main { max-width: 480px; margin: 0 auto; padding: 20px 16px 40px; display: grid; gap: 16px; }
+  .card { background: var(--card); border-radius: 16px; padding: 16px; display: grid; gap: 10px; }
+  .invite { font-size: 18px; font-weight: 700; }
+  .squares { display: flex; flex-wrap: wrap; gap: 4px; }
+  .sq { width: 16px; height: 16px; border-radius: 4px; background: #ddd; }
+  .sq.full { background: var(--accent); } .sq.some { background: #E5533D66; } .sq.future { background: transparent; border: 1px solid #ccc; }
+  a.btn { display: block; text-align: center; padding: 15px; border-radius: 14px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; font-size: 17px; }
+  a.alt { display: block; text-align: center; padding: 12px; border-radius: 14px; border: 1px solid #ccc; color: var(--text); text-decoration: none; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .error { color: var(--accent); font-weight: 700; }
+</style>
+</head>
+<body>
+<header><h1>🍅 Pomodoro Challenge</h1></header>
+<main id="main"></main>
+<script>
+(function () {
+  var tr = (navigator.language || '').toLowerCase().indexOf('tr') === 0;
+  var T = tr ? {
+    invite: '{name} seni bir odak challenge\'ına davet ediyor',
+    rules: '{days} gün · günde {goal} 🍅',
+    open: 'Pomodoro\'da aç',
+    how: 'Pomodoro yüklüyse düğmeye dokun; challenge uygulamada açılır. Açılmazsa bu sayfanın bağlantısını kopyalayıp uygulamada 🏁 → "Bağlantıyı buraya yapıştır" alanına yapıştır.',
+    noApp: 'Uygulama yok mu?',
+    ios: 'iPhone / iPad (App Store)',
+    android: 'Android (APK)',
+    privacy: 'Bu sayfa hiçbir veri kaydetmez; bilgiler yalnızca bağlantının içinde.',
+    bad: 'Bu bağlantı geçerli bir challenge içermiyor.',
+    total: 'Toplam: {n} 🍅'
+  } : {
+    invite: '{name} invited you to a focus challenge',
+    rules: '{days} days · {goal} 🍅 a day',
+    open: 'Open in Pomodoro',
+    how: 'If Pomodoro is installed, tap the button to open the challenge. If it doesn\'t open, copy this page\'s link and paste it in the app under 🏁 → "Paste the link here".',
+    noApp: 'Don\'t have the app?',
+    ios: 'iPhone / iPad (App Store)',
+    android: 'Android (APK)',
+    privacy: 'This page stores nothing; the data lives only inside the link.',
+    bad: 'This link doesn\'t contain a valid challenge.',
+    total: 'Total: {n} 🍅'
+  };
+  function fmt(s, v) { return s.replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+
+  // Mirrors src/challenge.ts: base64url → UTF-8 → JSON.
+  var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  function decode(code) {
+    var bytes = [], buf = 0, bits = 0;
+    for (var i = 0; i < code.length; i++) {
+      var v = B64.indexOf(code[i]); if (v < 0) return null;
+      buf = (buf << 6) | v; bits += 6;
+      if (bits >= 8) { bits -= 8; bytes.push((buf >> bits) & 255); }
+    }
+    try {
+      var o = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes)));
+      if (o.v !== 1 || typeof o.n !== 'string' || !Array.isArray(o.k) || typeof o.d !== 'number' || typeof o.g !== 'number') return null;
+      return o;
+    } catch (e) { return null; }
+  }
+
+  var code = location.hash.slice(1);
+  var o = /^[A-Za-z0-9_-]{20,}$/.test(code) ? decode(code) : null;
+  var main = document.getElementById('main');
+  var stores =
+    '<div class="card"><b>' + T.noApp + '</b>' +
+    '<a class="alt" href="https://apps.apple.com/app/id6848317291">' + T.ios + '</a>' +
+    '<a class="alt" href="https://github.com/hako54/Pomodoro/releases/download/android-latest/pomodoro.apk">' + T.android + '</a></div>' +
+    '<p class="muted">' + T.privacy + '</p>';
+  if (!o) { main.innerHTML = '<p class="error">' + T.bad + '</p>' + stores; return; }
+
+  var start = o.s.split('-').map(Number);
+  var startDate = new Date(start[0], start[1] - 1, start[2]);
+  var now = new Date(); var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var dayIdx = Math.round((today - startDate) / 86400000);
+  var sq = '', total = 0;
+  for (var i = 0; i < o.d; i++) {
+    var n = o.k[i]; if (typeof n === 'number') total += n;
+    var cls = (n === undefined || i > dayIdx) ? 'future' : n >= o.g ? 'full' : n > 0 ? 'some' : '';
+    sq += '<span class="sq ' + cls + '"></span>';
+  }
+  main.innerHTML =
+    '<div class="card"><div class="invite">' + esc(fmt(T.invite, { name: o.n })) + '</div>' +
+    '<div>' + esc(fmt(T.rules, { days: o.d, goal: o.g })) + '</div>' +
+    '<div class="squares">' + sq + '</div><div class="muted">' + esc(fmt(T.total, { n: total })) + '</div></div>' +
+    '<a class="btn" href="pomodoro://challenge#' + code + '">' + T.open + '</a>' +
+    '<p class="muted">' + T.how + '</p>' + stores;
+})();
+</script>
+</body>
+</html>

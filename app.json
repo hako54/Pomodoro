@@ -3,6 +3,7 @@
     "name": "Pomodoro",
     "slug": "pomodoro",
     "version": "1.0.0",
+    "scheme": "pomodoro",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
