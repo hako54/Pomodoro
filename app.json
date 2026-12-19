@@ -42,6 +42,144 @@
           "color": "#E5533D"
         }
       ]
-    ]
+    ],
+    "locales": {
+      "en": {
+        "ios": {
+          "CFBundleDisplayName": "Pomodoro"
+        },
+        "android": {
+          "app_name": "Pomodoro"
+        }
+      },
+      "zh-Hans": {
+        "ios": {
+          "CFBundleDisplayName": "Pomodoro"
+        },
+        "android": {
+          "app_name": "Pomodoro"
+        }
+      },
+      "hi": {
+        "ios": {
+          "CFBundleDisplayName": "Pomodoro"
+        },
+        "android": {
+          "app_name": "Pomodoro"
+        }
+      },
+      "es": {
+        "ios": {
+          "CFBundleDisplayName": "Pomodoro"
+        },
+        "android": {
+          "app_name": "Pomodoro"
+        }
+      },
+      "fr": {
+        "ios": {
+          "CFBundleDisplayName": "Pomodoro"
+        },
+        "android": {
+          "app_name": "Pomodoro"
+        }
+      },
+      "ar": {
+        "ios": {
+          "CFBundleDisplayName": "Pomodoro"
+        },
+        "android": {
+          "app_name": "Pomodoro"
+        }
+      },
+      "bn": {
+        "ios": {
+          "CFBundleDisplayName": "Pomodoro"
+        },
+        "android": {
+          "app_name": "Pomodoro"
+        }
+      },
+      "pt": {
+        "ios": {
+          "CFBundleDisplayName": "Pomodoro"
+        },
+        "android": {
+          "app_name": "Pomodoro"
+        }
+      },
+      "ru": {
+        "ios": {
+          "CFBundleDisplayName": "Pomodoro"
+        },
+        "android": {
+          "app_name": "Pomodoro"
+        }
+      },
+      "ur": {
+        "ios": {
+          "CFBundleDisplayName": "Pomodoro"
+        },
+        "android": {
+          "app_name": "Pomodoro"
+        }
+      },
+      "id": {
+        "ios": {
+          "CFBundleDisplayName": "Pomodoro"
+        },
+        "android": {
+          "app_name": "Pomodoro"
+        }
+      },
+      "de": {
+        "ios": {
+          "CFBundleDisplayName": "Pomodoro"
+        },
+        "android": {
+          "app_name": "Pomodoro"
+        }
+      },
+      "ja": {
+        "ios": {
+          "CFBundleDisplayName": "Pomodoro"
+        },
+        "android": {
+          "app_name": "Pomodoro"
+        }
+      },
+      "tr": {
+        "ios": {
+          "CFBundleDisplayName": "Pomodoro"
+        },
+        "android": {
+          "app_name": "Pomodoro"
+        }
+      },
+      "vi": {
+        "ios": {
+          "CFBundleDisplayName": "Pomodoro"
+        },
+        "android": {
+          "app_name": "Pomodoro"
+        }
+      },
+      "ko": {
+        "ios": {
+          "CFBundleDisplayName": "Pomodoro"
+        },
+        "android": {
+          "app_name": "Pomodoro"
+        }
+      },
+      "it": {
+        "ios": {
+          "CFBundleDisplayName": "Pomodoro"
+        },
+        "android": {
+          "app_name": "Pomodoro"
+        }
+      }
+    }
   }
 }

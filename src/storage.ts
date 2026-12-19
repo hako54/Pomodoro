@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { LanguageSetting } from './i18n';
 
 export type Settings = {
   focusMinutes: number;
@@ -6,6 +7,7 @@ export type Settings = {
   longBreakMinutes: number;
   longBreakInterval: number;
   autoStart: boolean;
+  language: LanguageSetting;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -14,6 +16,7 @@ export const DEFAULT_SETTINGS: Settings = {
   longBreakMinutes: 15,
   longBreakInterval: 4,
   autoStart: false,
+  language: 'auto',
 };
 
 const SETTINGS_KEY = 'pomodoro.settings';

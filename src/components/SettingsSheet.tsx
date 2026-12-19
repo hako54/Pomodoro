@@ -1,5 +1,6 @@
-import { Modal, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import { t } from '../i18n';
+import { useState } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { LANGUAGES, LanguageSetting, t } from '../i18n';
 import { Settings } from '../storage';
 
 type Props = {
@@ -52,13 +53,69 @@ function Stepper({
 }
 
 export function SettingsSheet({ visible, settings, accent, onChange, onClose }: Props) {
+  const [picking, setPicking] = useState(false);
   const set = (patch: Partial<Settings>) => onChange({ ...settings, ...patch });
+  const close = () => {
+    setPicking(false);
+    onClose();
+  };
+  const languageName =
+    settings.language === 'auto'
+      ? t('systemLanguage')
+      : LANGUAGES.find((l) => l.code === settings.language)?.name;
+  const options: { code: LanguageSetting; name: string }[] = [
+    { code: 'auto', name: t('systemLanguage') },
+    ...LANGUAGES,
+  ];
+
+  if (picking) {
+    return (
+      <Modal visible={visible} transparent animationType="slide" onRequestClose={() => setPicking(false)}>
+        <View style={styles.root}>
+          <Pressable style={styles.backdrop} onPress={close} />
+          <View style={[styles.sheet, styles.pickerSheet]}>
+            <View style={styles.pickerHeader}>
+              <Pressable hitSlop={12} onPress={() => setPicking(false)} accessibilityRole="button">
+                <Text style={[styles.back, { color: accent }]}>‹ {t('settings')}</Text>
+              </Pressable>
+            </View>
+            <Text style={styles.title}>{t('language')}</Text>
+            <ScrollView>
+              {options.map((o) => {
+                const selected = settings.language === o.code;
+                return (
+                  <Pressable
+                    key={o.code}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    style={styles.langRow}
+                    onPress={() => {
+                      set({ language: o.code });
+                      setPicking(false);
+                    }}
+                  >
+                    <Text style={styles.label}>{o.name}</Text>
+                    {selected && <Text style={[styles.check, { color: accent }]}>✓</Text>}
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+    );
+  }
+
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
       <View style={styles.root}>
-        <Pressable style={styles.backdrop} onPress={onClose} />
+        <Pressable style={styles.backdrop} onPress={close} />
         <View style={styles.sheet}>
           <Text style={styles.title}>{t('settings')}</Text>
+          <Pressable style={styles.row} accessibilityRole="button" onPress={() => setPicking(true)}>
+            <Text style={styles.label}>{t('language')}</Text>
+            <Text style={styles.langValue}>{languageName} ›</Text>
+          </Pressable>
           <Stepper
             label={t('focus')}
             value={settings.focusMinutes}
@@ -99,7 +156,7 @@ export function SettingsSheet({ visible, settings, accent, onChange, onClose }: 
               trackColor={{ true: accent }}
             />
           </View>
-          <Pressable style={[styles.doneBtn, { backgroundColor: accent }]} onPress={onClose}>
+          <Pressable style={[styles.doneBtn, { backgroundColor: accent }]} onPress={close}>
             <Text style={styles.doneText}>{t('done')}</Text>
           </Pressable>
         </View>
@@ -141,6 +198,19 @@ const styles = StyleSheet.create({
   },
   stepText: { fontSize: 20, fontWeight: '600', color: '#333' },
   value: { minWidth: 72, textAlign: 'center', fontSize: 16, fontWeight: '600', color: '#222' },
+  pickerSheet: { maxHeight: '80%' },
+  pickerHeader: { flexDirection: 'row' },
+  back: { fontSize: 16, fontWeight: '600' },
+  langRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#e5e5e5',
+  },
+  langValue: { fontSize: 16, color: '#666' },
+  check: { fontSize: 18, fontWeight: '700' },
   doneBtn: { marginTop: 16, borderRadius: 14, paddingVertical: 14, alignItems: 'center' },
   doneText: { color: '#fff', fontSize: 16, fontWeight: '700' },
 });

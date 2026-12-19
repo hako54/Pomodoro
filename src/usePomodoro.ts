@@ -133,9 +133,10 @@ export function usePomodoro() {
     (s: Settings) => {
       setSettings(s);
       saveSettings(s);
-      if (!running) setRemaining(durationMs(mode, s));
+      // Changing only the language must not reset a paused timer.
+      if (!running && durationMs(mode, s) !== durationMs(mode, settings)) setRemaining(durationMs(mode, s));
     },
-    [running, mode],
+    [running, mode, settings],
   );
 
   return {
