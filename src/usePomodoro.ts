@@ -3,12 +3,15 @@ import { AppState } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { t } from './i18n';
 import { cancelEndNotification, scheduleEndNotification } from './notifications';
+import { computeProgress } from './goals';
 import {
+  dayKey,
   DEFAULT_SETTINGS,
+  History,
+  loadHistory,
   loadSettings,
-  loadTodayCount,
+  saveHistory,
   saveSettings,
-  saveTodayCount,
   Settings,
 } from './storage';
 
@@ -26,7 +29,8 @@ export function usePomodoro() {
   const [remaining, setRemaining] = useState(durationMs('focus', DEFAULT_SETTINGS));
   const [running, setRunning] = useState(false);
   const [cycleCount, setCycleCount] = useState(0); // focus sessions completed in the current cycle
-  const [todayCount, setTodayCount] = useState(0);
+  const [history, setHistory] = useState<History>({});
+  const [goalReached, setGoalReached] = useState(false);
   const endAt = useRef<number | null>(null);
 
   useEffect(() => {
@@ -34,7 +38,7 @@ export function usePomodoro() {
       setSettings(s);
       setRemaining(durationMs('focus', s));
     });
-    loadTodayCount().then(setTodayCount);
+    loadHistory().then(setHistory);
   }, []);
 
   const start = useCallback((ms: number, nextMode: Mode) => {
@@ -57,9 +61,12 @@ export function usePomodoro() {
     if (mode === 'focus') {
       const newCycle = cycleCount + 1;
       if (counted) {
-        const newToday = todayCount + 1;
-        setTodayCount(newToday);
-        saveTodayCount(newToday);
+        const key = dayKey(new Date());
+        const newToday = (history[key] ?? 0) + 1;
+        const newHistory = { ...history, [key]: newToday };
+        setHistory(newHistory);
+        saveHistory(newHistory);
+        if (newToday === settings.dailyGoal) setGoalReached(true);
       }
       if (newCycle >= settings.longBreakInterval) {
         next = 'longBreak';
@@ -73,7 +80,7 @@ export function usePomodoro() {
     setMode(next);
     setRemaining(ms);
     if (settings.autoStart) start(ms, next);
-  }, [mode, cycleCount, todayCount, settings, start]);
+  }, [mode, cycleCount, history, settings, start]);
 
   // Tick. Time is derived from a wall-clock end timestamp, so it stays correct
   // when the app is backgrounded and resumed.
@@ -139,6 +146,13 @@ export function usePomodoro() {
     [running, mode, settings],
   );
 
+  // Hide the "daily goal reached" banner after a few seconds.
+  useEffect(() => {
+    if (!goalReached) return;
+    const id = setTimeout(() => setGoalReached(false), 5000);
+    return () => clearTimeout(id);
+  }, [goalReached]);
+
   return {
     settings,
     mode,
@@ -146,7 +160,8 @@ export function usePomodoro() {
     total: durationMs(mode, settings),
     running,
     cycleCount,
-    todayCount,
+    progress: computeProgress(history, settings.dailyGoal),
+    goalReached,
     toggle,
     reset,
     skip,

@@ -8,6 +8,9 @@ export type Settings = {
   longBreakInterval: number;
   autoStart: boolean;
   language: LanguageSetting;
+  dailyGoal: number;
+  weeklyGoal: number;
+  monthlyGoal: number;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -17,16 +20,22 @@ export const DEFAULT_SETTINGS: Settings = {
   longBreakInterval: 4,
   autoStart: false,
   language: 'auto',
+  dailyGoal: 6,
+  weeklyGoal: 30,
+  monthlyGoal: 120,
 };
 
 const SETTINGS_KEY = 'pomodoro.settings';
-const STATS_KEY = 'pomodoro.stats';
+const HISTORY_KEY = 'pomodoro.history';
+const LEGACY_STATS_KEY = 'pomodoro.stats'; // { date: 'Y-M-D', completed } from v1
 
-type Stats = { date: string; completed: number };
+/** Completed focus sessions per local day, keyed 'YYYY-MM-DD'. */
+export type History = Record<string, number>;
 
-function todayKey(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+const KEEP_DAYS = 400;
+
+export function dayKey(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 export async function loadSettings(): Promise<Settings> {
@@ -44,20 +53,27 @@ export async function saveSettings(settings: Settings): Promise<void> {
   } catch {}
 }
 
-export async function loadTodayCount(): Promise<number> {
+export async function loadHistory(): Promise<History> {
   try {
-    const raw = await AsyncStorage.getItem(STATS_KEY);
-    if (!raw) return 0;
-    const stats: Stats = JSON.parse(raw);
-    return stats.date === todayKey() ? stats.completed : 0;
-  } catch {
-    return 0;
-  }
+    const raw = await AsyncStorage.getItem(HISTORY_KEY);
+    if (raw) return JSON.parse(raw);
+    // Migrate the single "today" counter kept by the first version.
+    const legacy = await AsyncStorage.getItem(LEGACY_STATS_KEY);
+    if (legacy) {
+      const { date, completed } = JSON.parse(legacy) as { date: string; completed: number };
+      const [y, m, d] = date.split('-').map(Number);
+      if (y && m && d && completed > 0) return { [dayKey(new Date(y, m - 1, d))]: completed };
+    }
+  } catch {}
+  return {};
 }
 
-export async function saveTodayCount(completed: number): Promise<void> {
+export async function saveHistory(history: History): Promise<void> {
   try {
-    const stats: Stats = { date: todayKey(), completed };
-    await AsyncStorage.setItem(STATS_KEY, JSON.stringify(stats));
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - KEEP_DAYS);
+    const oldest = dayKey(cutoff);
+    const kept = Object.fromEntries(Object.entries(history).filter(([k]) => k >= oldest));
+    await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(kept));
   } catch {}
 }
